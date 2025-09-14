@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>TinyLlama Medical Assistant - Mantra Glass</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      background: linear-gradient(135deg, #1e3c72, #2a5298); 
+      color: #fff; 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; 
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    .hidden { display: none !important; }
+    :root {
+      --space-dark: #1e3c72;
+      --space-blue: #2a5298;
+      --text-light: #fff;
+      --neon-blue: #00ff88;
+      --neon-purple: #7a0bc0;
+      --text-dim: #ccc;
+    }
+    body {
+      background: linear-gradient(135deg, var(--space-dark), var(--space-blue));
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--text-light); padding: 20px; overflow-x: hidden; position: relative;
+    }
+    .container {
+      max-width: 1000px;
+      width: 100%;
+    }
+    h1 { 
+      text-align: center;
+      margin-bottom: 10px; 
+      font-size: 28px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    #status { 
+      font-size:1.05rem; 
+      margin:14px 0 18px; 
+      color: var(--neon-blue); 
+      font-weight:600; 
+      min-height:24px; 
+      display:flex; 
+      align-items:center; 
+      justify-content:center; 
+      gap:10px; 
+      text-shadow:0 0 8px rgba(0,198,255,.25) 
+    }
+    .status-dot { 
+      width:10px; 
+      height:10px; 
+      background: var(--neon-blue); 
+      border-radius:50%; 
+      display:inline-block; 
+      animation: pulse 1.5s infinite; 
+      box-shadow:0 0 10px var(--neon-blue) 
+    }
+    @keyframes pulse { 
+      0%{transform:scale(1);opacity:1} 
+      50%{transform:scale(1.5);opacity:.7} 
+      100%{transform:scale(1);opacity:1} 
+    }
+    .toolbar { 
+      display:flex; 
+      align-items:center; 
+      gap:12px; 
+      background: rgba(10,14,23,.55); 
+      border:1px solid rgba(0,198,255,.20); 
+      border-radius:16px; 
+      padding:10px; 
+      box-shadow: 0 8px 30px rgba(0,0,0,.25); 
+      backdrop-filter: blur(18px); 
+      position: sticky; 
+      top: 10px; 
+      z-index: 2; 
+    }
+    #micButton { 
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); 
+      color:#fff; 
+      border:none; 
+      padding:12px 18px; 
+      border-radius:12px; 
+      font-size:.98rem; 
+      font-weight:700; 
+      cursor:pointer; 
+      transition:.25s; 
+      box-shadow:0 6px 18px rgba(0,198,255,.35); 
+      display:flex; 
+      align-items:center; 
+      gap:10px; 
+      white-space:nowrap 
+    }
+    #micButton:hover { 
+      transform: translateY(-2px); 
+      box-shadow:0 10px 24px rgba(0,198,255,.55) 
+    }
+    #textInput { 
+      flex:1; 
+      min-width:200px; 
+      padding:12px 16px; 
+      border:none; 
+      border-radius:12px; 
+      font-size:.98rem; 
+      outline:none; 
+      background: rgba(255,255,255,.06); 
+      color:var(--text-light); 
+      border:1px solid rgba(255,255,255,.12) 
+    }
+    #textInput::placeholder { 
+      color: var(--text-dim) 
+    }
+    #askButton { 
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); 
+      color:#fff; 
+      border:none; 
+      padding:12px 18px; 
+      border-radius:12px; 
+      cursor:pointer; 
+      transition:.25s; 
+      font-weight:700; 
+      box-shadow:0 6px 18px rgba(0,198,255,.35) 
+    }
+    #askButton:hover { 
+      transform: translateY(-2px) 
+    }
+    #sosButton {
+      background: linear-gradient(135deg, #ff5252, #ff8a65);
+      color:#fff;
+      border:none;
+      padding:12px 16px;
+      border-radius:12px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.25s;
+      box-shadow:0 6px 18px rgba(255,82,82,.35);
+    }
+    #sosButton:hover { transform: translateY(-2px) }
+    #sosButton:disabled { 
+      opacity:.55; cursor:not-allowed; 
+      background: linear-gradient(135deg, #555, #777); 
+      box-shadow:none; 
+    }
+    .panel {
+      background: rgba(10,14,23,.55);
+      border:1px solid rgba(0,198,255,.20);
+      border-radius:16px;
+      padding:20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.25);
+      backdrop-filter: blur(18px);
+      margin-top: 20px;
+    }
+    .response-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .response-box {
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:12px;
+      padding: 20px;
+    }
+    .response-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    #transcript { 
+      background: rgba(100,200,255,0.15);
+      color: #e8f4ff;
+      font-size: 18px;
+      padding: 15px;
+      margin: 15px 0;
+      border-radius: 10px;
+      min-height: 60px;
+      border-left: 4px solid #4a9eff;
+    }
+    #response { 
+      background: rgba(255,255,255,0.1);
+      font-size: 18px; 
+      white-space: pre-wrap; 
+      padding: 20px;
+      margin: 15px 0;
+      border-radius: 10px;
+      min-height: 100px;
+      backdrop-filter: blur(10px);
+      line-height: 1.6;
+      border-left: 4px solid #00ff88;
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <div class="planet" id="planet"></div>
+  <div class="astronaut">🚀</div>
+
+  <div class="container">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-user-astronaut"></i></div>
+      <div>
+        <h1>SpaceMed AI</h1>
+        <div class="tagline">Medical assistance from the future</div>
+      </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast" style="position:fixed; bottom:20px; right:20px; z-index:9999; display:none; background:rgba(0,0,0,.75); color:#fff; padding:12px 16px; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.35);"></div>
+
+    <div id="status"><span class="status-dot"></span><span>Ready. Click microphone or type a question.</span></div>
+
+    <div class="toolbar">
+      <button id="micButton"><i class="fas fa-microphone"></i> Listen</button>
+      <input class="hidden" type="text" id="textInput" placeholder="Ask your health question..." />
+      <button class="hidden" id="askButton">Ask</button>
+      <button id="toggleTextButton" title="Toggle text input">Type</button>
+      <button id="bestButton" title="Best suggestion for the current topic">Best</button>
+      <button id="sosButton" title="Send emergency SOS">SOS</button>
+    </div>
+
+    <div class="panel">
+      <div class="response-container">
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-user-md"></i> Your Question</div>
+          <div id="transcript">Question will appear here...</div>
+        </div>
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-robot"></i> AI Response</div>
+          <div id="response">Response will appear here...</div>
+        </div>
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-comments"></i> Conversation</div>
+          <div id="chatLog" style="max-height: 300px; overflow-y: auto; white-space: pre-wrap;
+               background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:16px;">
+            No messages yet.
+          </div>
+        </div>
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-lightbulb"></i> Best Suggestion</div>
+          <div id="bestSuggestion" style="white-space: pre-wrap; min-height: 60px;">Click "Best" to fetch a concise action plan.</div>
+        </div>
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-bell"></i> Reminders</div>
+          <div style="display:flex; gap:8px; margin-bottom:10px;">
+            <input id="reminderText" type="text" placeholder="Reminder (e.g., take meds at 8pm)" style="flex:1; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color:#fff;" />
+            <input id="reminderWhen" type="datetime-local" style="padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color:#fff;" />
+            <button id="addReminderButton">Add</button>
+          </div>
+          <ul id="remindersList" style="list-style: none; padding-left:0; margin:0;"></ul>
+        </div>
+        <div class="response-box">
+          <div class="response-title"><i class="fas fa-phone"></i> SOS History</div>
+          <ul id="sosHistoryList" style="list-style: none; padding-left:0; margin:0;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer">⚠️ This is an AI assistant providing general health information only. Always consult qualified healthcare professionals for medical advice, diagnosis, or treatment.</div>
+  </div>
+
+  <script>
+    // Decorative stars and planet
+    const starsContainer = document.getElementById('stars');
+    for (let i = 0; i < 120; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const s = Math.random()*3+1; star.style.width = s+'px'; star.style.height = s+'px';
+      star.style.left = Math.random()*100+'%'; star.style.top = Math.random()*100+'%';
+      star.style.animationDelay = (Math.random()*5)+'s';
+      starsContainer.appendChild(star);
+    }
+    const planet = document.getElementById('planet');
+    const w = Math.random()*200+120; planet.style.width = w+'px'; planet.style.height = w+'px';
+    planet.style.left = Math.random()*20+'%'; planet.style.top = Math.random()*20+'%';
+  </script>
+
+  <!-- Wire up to the working logic -->
+  <script type="module" src="medical-ai.js"></script>
+</body>
+</html>
