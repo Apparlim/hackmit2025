@@ -67,7 +67,7 @@ async function startRecording() {
     let analyserInterval = null;
     let lastLoudAt = Date.now();
     const SILENCE_THRESHOLD = 10; // 0-255 average energy
-    const SILENCE_MS = 1200;      // stop after ~1.2s of silence
+    const SILENCE_MS = 3000;      // stop after ~3.0s of silence (more time to speak)
 
     audioChunks = [];
     mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
@@ -147,8 +147,8 @@ async function startRecording() {
 
     // Start with a timeslice so ondataavailable fires periodically on some browsers
     mediaRecorder.start(250);
-    // Safety auto-stop after 10 seconds (backup if silence not detected)
-    setTimeout(() => { if (isRecording) { try { mediaRecorder.stop(); } catch {} } }, 10000);
+    // Safety auto-stop after 20 seconds (backup if silence not detected)
+    setTimeout(() => { if (isRecording) { try { mediaRecorder.stop(); } catch {} } }, 20000);
   } catch (e) {
     console.error('Mic error:', e);
     statusEl.textContent = `Could not access microphone: ${e?.message || e}`;
@@ -481,7 +481,7 @@ function speakResponse(text) {
   speechSynthesis.cancel();
   
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 0.9;
+  utterance.rate = 0.8; // slightly slower for easier listening
   utterance.pitch = 1.0;
   utterance.volume = 1.0;
   

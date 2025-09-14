@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
-  <title>TinyLlama Medical Assistant - Mantra Glass</title>
+  <title>SpaceMed AI - Medical Assistant of the Future</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
       background: linear-gradient(135deg, #1e3c72, #2a5298); 
@@ -30,6 +33,22 @@
       min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: var(--text-light); padding: 20px; overflow-x: hidden; position: relative;
     }
+    /* Cosmic background enhancements */
+    .cosmic-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+    .stars { position: absolute; inset: 0; }
+    .star { position: absolute; background: radial-gradient(circle, #fff, rgba(255,255,255,.6) 60%, rgba(255,255,255,0) 70%); border-radius: 50%; animation: twinkle 3.2s infinite ease-in-out; }
+    @keyframes twinkle { 0%,100% { opacity:.45; transform: scale(1);} 50% { opacity:1; transform: scale(1.25);} }
+    .nebula { position: absolute; width: 420px; height: 420px; border-radius: 50%; filter: blur(2px);
+      background: radial-gradient(ellipse at center, rgba(102,126,234,.28), rgba(118,75,162,.18) 60%, rgba(0,0,0,0) 70%);
+      animation: float 28s linear infinite;}
+    .nebula.n1 { top: 6%; left: 10%; animation-duration: 26s; }
+    .nebula.n2 { bottom: 12%; right: 8%; animation-duration: 32s; animation-direction: reverse; }
+    .nebula.n3 { top: 50%; left: 60%; animation-duration: 36s; }
+    @keyframes float { 0%{ transform: translate(0,0) rotate(0deg);} 33%{ transform: translate(24px,-20px) rotate(120deg);} 66%{ transform: translate(-16px,18px) rotate(240deg);} 100%{ transform: translate(0,0) rotate(360deg);} }
+    .shooting-star { position: absolute; width: 2px; height: 2px; background: linear-gradient(45deg, #fff, #7ee8fa); border-radius: 50%;
+      box-shadow: 0 0 12px #7ee8fa, 0 0 24px rgba(126,232,250,.6); opacity: 0; animation: shoot 4.5s linear infinite; }
+    @keyframes shoot { 0%{ opacity:0; transform: translate(-120px,80px);} 8%{ opacity:1;} 90%{ opacity:1; }
+      100%{ opacity:0; transform: translate(100vw,-120px);} }
     .container {
       max-width: 1000px;
       width: 100%;
@@ -80,6 +99,10 @@
       top: 10px; 
       z-index: 2; 
     }
+    /* Connection status pill */
+    #connection-status { margin-left:auto; padding:8px 14px; border-radius:18px; font-weight:700; font-size:.9rem; display:flex; align-items:center; gap:8px; }
+    #connection-status.connected { background: linear-gradient(135deg, #4ecdc4, #44a08d); color:#fff; }
+    #connection-status.disconnected { background: linear-gradient(135deg, #ff7979, #eb4d4b); color:#fff; }
     #micButton { 
       background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); 
       color:#fff; 
@@ -195,8 +218,16 @@
     }
   </style>
 </head>
-<body>
-  <div class="stars" id="stars"></div>
+  <body>
+  <div class="cosmic-bg" aria-hidden="true">
+    <div class="stars" id="stars"></div>
+    <div class="nebula n1"></div>
+    <div class="nebula n2"></div>
+    <div class="nebula n3"></div>
+    <div class="shooting-star" style="top:18%; left:-40px; animation-delay: 1.4s;"></div>
+    <div class="shooting-star" style="top:42%; left:-60px; animation-delay: 3.2s;"></div>
+    <div class="shooting-star" style="top:68%; left:-80px; animation-delay: 5.0s;"></div>
+  </div>
   <div class="planet" id="planet"></div>
   <div class="astronaut">🚀</div>
 
@@ -221,6 +252,9 @@
       <button id="toggleTextButton" title="Toggle text input">Type</button>
       <button id="bestButton" title="Best suggestion for the current topic">Best</button>
       <button id="sosButton" title="Send emergency SOS">SOS</button>
+      <div id="connection-status" class="disconnected" title="Server connection"> 
+        <i class="fas fa-wifi"></i> <span>Disconnected</span>
+      </div>
     </div>
 
     <div class="panel">
@@ -264,18 +298,25 @@
   </div>
 
   <script>
-    // Decorative stars and planet
+    // Decorative stars and planet (enhanced)
     const starsContainer = document.getElementById('stars');
-    for (let i = 0; i < 120; i++) {
-      const star = document.createElement('div');
-      star.className = 'star';
-      const s = Math.random()*3+1; star.style.width = s+'px'; star.style.height = s+'px';
-      star.style.left = Math.random()*100+'%'; star.style.top = Math.random()*100+'%';
-      star.style.animationDelay = (Math.random()*5)+'s';
-      starsContainer.appendChild(star);
-    }
+    (function createStars(){
+      const COUNT = 160;
+      for (let i = 0; i < COUNT; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        const size = Math.random()*2.6 + 0.8;
+        star.style.width = size+'px';
+        star.style.height = size+'px';
+        star.style.left = (Math.random()*100)+'%';
+        star.style.top = (Math.random()*100)+'%';
+        star.style.animationDelay = (Math.random()*4)+'s';
+        star.style.animationDuration = (Math.random()*3 + 2)+'s';
+        starsContainer.appendChild(star);
+      }
+    })();
     const planet = document.getElementById('planet');
-    const w = Math.random()*200+120; planet.style.width = w+'px'; planet.style.height = w+'px';
+    const w = Math.random()*200+140; planet.style.width = w+'px'; planet.style.height = w+'px';
     planet.style.left = Math.random()*20+'%'; planet.style.top = Math.random()*20+'%';
   </script>
 

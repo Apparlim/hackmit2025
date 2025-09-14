@@ -143,11 +143,12 @@ app.post('/api/claude/best', async (req, res) => {
 app.post('/api/sos', async (req, res) => {
   const { to = TWILIO_TO_DEFAULT, message = 'MindSOS: I need help. Please call me now.', type = 'sms' } = req.body || {};
 
+  // Pre-validation for clearer client errors
   if (!twilioClient || !TWILIO_FROM) {
-    return res.status(503).json({ error: 'Twilio not configured' });
+    return res.status(503).json({ error: 'Twilio not configured', details: 'Missing client or TWILIO_FROM' });
   }
   if (!to) {
-    return res.status(400).json({ error: 'Missing destination phone number' });
+    return res.status(400).json({ error: 'Missing destination phone number', hint: 'Set TWILIO_TO in .env or pass { to } in request body' });
   }
 
   try {
@@ -171,8 +172,12 @@ app.post('/api/sos', async (req, res) => {
       return res.json({ status: 'ok', type: 'sms', sid: sms.sid });
     }
   } catch (e) {
-    console.error('[Twilio] SOS send error:', e.message);
-    return res.status(500).json({ error: 'Failed to send SOS' });
+    // Surface more context to the client and logs
+    const code = e?.code || e?.status || null;
+    const details = e?.message || String(e);
+    console.error('[Twilio] SOS send error:', { code, details });
+    const status = code === 21211 || code === 21614 ? 400 : 500; // invalid/undeliverable numbers -> 400
+    return res.status(status).json({ error: 'Failed to send SOS', code, details });
   }
 });
 

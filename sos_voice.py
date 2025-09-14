@@ -4,6 +4,14 @@ import sys
 import time
 from typing import Optional
 
+# Load environment variables from a local .env file if present
+try:
+    from dotenv import load_dotenv  # type: ignore
+    load_dotenv()
+except Exception:
+    # python-dotenv is optional; proceed if not installed
+    pass
+
 try:
     from twilio.rest import Client
 except Exception as e:
@@ -24,7 +32,20 @@ last_sent = 0.0
 def get_twilio_client() -> Optional[Client]:
     sid = os.getenv("TWILIO_ACCOUNT_SID")
     tok = os.getenv("TWILIO_AUTH_TOKEN")
-    if not sid or not tok or Client is None:
+    if Client is None:
+        print("❌ Twilio SDK not installed. Install with: pip install twilio", flush=True)
+        return None
+    if not sid or not tok:
+        missing = []
+        if not sid:
+            missing.append("TWILIO_ACCOUNT_SID")
+        if not tok:
+            missing.append("TWILIO_AUTH_TOKEN")
+        print(
+            "❌ Twilio not configured. Missing env vars: " + ", ".join(missing) +
+            ". Set them or add to your .env file.",
+            flush=True,
+        )
         return None
     return Client(sid, tok)
 
