@@ -53,3 +53,7 @@ Health: http://localhost:3000/api/health
 ## Demo UI
 - Main app: `public/index.html`
 - Healthcare demo: `public/healthcare-demo.html`
+
+## Screenshot 
+<img width="647" height="270" alt="{A6564E59-6C05-4C9C-B15D-EFA1DAA58B13}" src="https://github.com/user-attachments/assets/5e262e60-d584-4b0f-af68-1bf6e9c35915" />
+
