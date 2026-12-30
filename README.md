@@ -39,6 +39,8 @@ TWILIO_FROM=
 TWILIO_TO=
 ```
 
+`npm test` starts the server without any keys and checks the fixed answers, the reminders, and that a question reaches the AI with the right rules.
+
 The model name in `server.js` is from 2025. If Anthropic has retired it by now, change it in both places.
 
 ## Please don't use it for real health questions

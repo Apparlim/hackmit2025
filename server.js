@@ -314,26 +314,30 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`🚀 TinyLlama Medical AR Server`);
-  console.log(`📡 Local: http://localhost:${PORT}`);
-  console.log(`🥽 AR Glasses: http://10.189.88.61:${PORT}`);
-  console.log(`✅ APIs configured:`, {
-    claude: !!process.env.ANTHROPIC_API_KEY ? 'Yes' : 'No',
-    deepgram: !!process.env.DEEPGRAM_API_KEY ? 'Yes' : 'No',
-    twilio: (twilioClient && TWILIO_FROM) ? 'Yes' : 'No'
+// Start the server, unless a test is loading this file
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`🚀 TinyLlama Medical AR Server`);
+    console.log(`📡 Local: http://localhost:${PORT}`);
+    console.log(`🥽 AR Glasses: http://10.189.88.61:${PORT}`);
+    console.log(`✅ APIs configured:`, {
+      claude: !!process.env.ANTHROPIC_API_KEY ? 'Yes' : 'No',
+      deepgram: !!process.env.DEEPGRAM_API_KEY ? 'Yes' : 'No',
+      twilio: (twilioClient && TWILIO_FROM) ? 'Yes' : 'No'
+    });
+    const dg = process.env.DEEPGRAM_API_KEY || '';
+    if (dg) {
+      const tail = dg.slice(-4);
+      console.log(`[Debug] Deepgram key detected (len=${dg.length}, endsWith=${tail}).`);
+    } else {
+      console.log('[Debug] Deepgram key NOT detected in process.env');
+    }
+    if (twilioClient) {
+      console.log('[Debug] Twilio client initialized');
+    } else {
+      console.log('[Debug] Twilio client NOT initialized');
+    }
   });
-  const dg = process.env.DEEPGRAM_API_KEY || '';
-  if (dg) {
-    const tail = dg.slice(-4);
-    console.log(`[Debug] Deepgram key detected (len=${dg.length}, endsWith=${tail}).`);
-  } else {
-    console.log('[Debug] Deepgram key NOT detected in process.env');
-  }
-  if (twilioClient) {
-    console.log('[Debug] Twilio client initialized');
-  } else {
-    console.log('[Debug] Twilio client NOT initialized');
-  }
-});
+}
+
+module.exports = app;
