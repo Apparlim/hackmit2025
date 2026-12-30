@@ -4,7 +4,7 @@ A health helper you talk to instead of type to. Two of us built it at HackMIT 20
 
 ![The app: a starry background, a Listen button, an SOS button, and boxes for the question and the answer](pictures/app.png)
 
-You press Listen and ask something like "I have a headache, what should I do?". It answers in a few short points and asks one question back. If things are bad, the SOS button texts or calls someone for you. We planned it for smart glasses, where you can't type.
+You press Listen and ask something like "I have a headache, what should I do?". It answers in a few short points and asks one question back. If things are bad, the SOS button texts or calls someone for you. It was meant for smart glasses, where you can't type.
 
 ## How it works
 
@@ -35,12 +35,10 @@ TWILIO_TO=
 
 The model name in `server.js` is from 2025. If Anthropic has retired it by now, change it in both places.
 
-## What we'd do differently
+## Please don't use it for real health questions
 
-This was a weekend, and it shows. Please don't use it for real health questions.
-
-- The prompt tells the AI to introduce itself as a doctor. It helped the demo, and it's wrong. It should say it's a program.
-- Nobody with medical training checked the answers.
+- The prompt tells the AI to introduce itself as a doctor. It isn't one.
+- The answers haven't been checked by anyone with medical training.
 - The server has no login. Anyone who can reach it can press SOS, so keep it on your own machine.
 
-`public/healthcare-demo.html` is a separate page we made for showing appointments. It isn't connected to the server.
+`public/healthcare-demo.html` is a separate demo page for appointments. It isn't connected to the server.
