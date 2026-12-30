@@ -1,58 +1,46 @@
-# Healthcare Website / Patient Assistant
+# SpaceMed
 
-Modern, audio-first healthcare assistant with:
+A health helper you talk to instead of type to. Two of us built it at HackMIT 2025, over one weekend in September, and it reached the semi-finals.
 
-- Voice-first conversation (Deepgram STT) and doctor-style concise responses (Anthropic Claude)
-- SOS via Twilio (SMS/Call), with history and UI controls
-- Reminders (in-memory) with add/remove
-- Best Suggestion: concise 3–5 bullets with a closing question
-- Calendar demo (single-file) at `public/healthcare-demo.html` (client-side ICS generator)
+![The app: a starry background, a Listen button, an SOS button, and boxes for the question and the answer](pictures/app.png)
 
-## Quick Start
+You press Listen and ask something like "I have a headache, what should I do?". It answers in a few short points and asks one question back. If things are bad, the SOS button texts or calls someone for you. We planned it for smart glasses, where you can't type.
 
-1. Install deps
+## How it works
+
+1. The browser records your voice and the server sends it to Deepgram, which turns it into text.
+2. Five common topics, such as fever and dehydration, have a fixed answer in `server.js`. They work without any AI.
+3. Everything else goes to Claude, with instructions to keep it to a few points and to say "call 911" when it sounds urgent.
+4. SOS goes through Twilio. There's also `sos_voice.py`, which listens for "help" on a laptop and sends the message without any button.
+
+Reminders and SOS history live in memory, so they're gone when the server stops.
+
+## Run it
+
 ```bash
 npm install
+npm start        # http://localhost:3000
 ```
 
-2. Configure environment (.env)
+It starts without any keys. You can set reminders and type a question about one of the five fixed topics. For the rest, put these in a file called `.env`:
+
 ```bash
-PORT=3000
-DEEPGRAM_API_KEY=...
-ANTHROPIC_API_KEY=...
-TWILIO_ACCOUNT_SID=...
-TWILIO_AUTH_TOKEN=...
-TWILIO_FROM=+1...
-TWILIO_TO=+1...
+ANTHROPIC_API_KEY=
+DEEPGRAM_API_KEY=
+TWILIO_ACCOUNT_SID=
+TWILIO_AUTH_TOKEN=
+TWILIO_FROM=
+TWILIO_TO=
 ```
 
-3. Run
-```bash
-npm start
-```
+The model name in `server.js` is from 2025. If Anthropic has retired it by now, change it in both places.
 
-App: http://localhost:3000
+## What we'd do differently
 
-Health: http://localhost:3000/api/health
+This was a weekend, and it shows. Please don't use it for real health questions.
 
-## Endpoints
-- `POST /api/transcribe` — Deepgram proxy
-- `POST /api/claude` — Main LLM response (doctor persona)
-- `POST /api/claude/best` — Concise best action plan
-- `POST /api/sos` — Twilio SMS/Call (records history)
-- `GET  /api/sos/history` — SOS history (in memory)
-- `GET  /api/reminders` — List reminders
-- `POST /api/reminders` — Add reminder `{ text, when? }`
-- `DELETE /api/reminders/:id` — Remove reminder
-- `GET  /api/health` — Flags for configured APIs
+- The prompt tells the AI to introduce itself as a doctor. It helped the demo, and it's wrong. It should say it's a program.
+- Nobody with medical training checked the answers.
+- The server has no login. Anyone who can reach it can press SOS, so keep it on your own machine.
 
-## Security
-- `.env` is gitignored. Do not commit secrets.
-- Rotate any keys that were previously hardcoded.
-
-## Demo UI
-- Main app: `public/index.html`
-- Healthcare demo: `public/healthcare-demo.html`
-
-
-
+`public/healthcare-demo.html` is a separate page we made for showing appointments. It isn't connected to the server.
