@@ -15,7 +15,7 @@ window.SpaceMedScene = (function () {
 
   // The Earth is a big circle whose top edge crosses the lower half of the window.
   function measure() {
-    W = space.clientWidth; H = space.clientHeight;
+    W = orbit.clientWidth; H = orbit.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, 1.6);
     for (const c of [space, orbit]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     const r = Math.max(W * 0.72, H * 0.8);
@@ -223,8 +223,11 @@ window.SpaceMedScene = (function () {
     }
   }
 
-  try { if (gl) setup(); else space.classList.add('still'); }
-  catch (e) { console.error(e); spot = null; space.classList.add('still'); }
+  // Some computers have 3D graphics switched off. They get a picture of the same view.
+  const useStill = () => { spot = null; space.parentElement.classList.add('still'); };
+  try { if (gl) setup(); else useStill(); }
+  catch (e) { console.error(e); useStill(); }
+  space.addEventListener('webglcontextlost', useStill);
 
   const resize = () => { measure(); bolts(); draw(performance.now()); };
   addEventListener('resize', resize);

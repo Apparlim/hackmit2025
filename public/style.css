@@ -45,6 +45,8 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
   box-shadow: inset 0 0 70px 12px rgb(0 0 0 / .75);
 }
 .sky { border-radius: inherit; }
+.sky.still { background: url(space/still.webp) center / cover; }
+.sky.still #space { display: none; }
 .ring {
   pointer-events: none;
   inset: calc(92px - 13px) calc(var(--edge) - 13px) calc(var(--bottom) - 13px);
