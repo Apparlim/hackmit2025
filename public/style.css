@@ -218,6 +218,7 @@ body:not([data-state="idle"]) .try { display: none; }
 }
 @media (max-width: 720px) and (max-height: 740px) {
   :root { --bottom: 164px; }
+  .window, .ring { border-radius: 27vw; }
   .window { top: 78px; }
   .ring { top: 65px; }
   .patch { top: 8px; }
