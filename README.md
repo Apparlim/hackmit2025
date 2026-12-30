@@ -1,6 +1,6 @@
 # SpaceMed
 
-A health helper you talk to instead of type to. Two of us built it at HackMIT 2025, over one weekend in September, and it reached the semi-finals.
+A health helper you talk to instead of type to. Two of us built it at HackMIT 2025, over one weekend in September.
 
 [![The view from a spacecraft window: the Earth at sunrise, a heartbeat line crossing the sky, and a moon with a Listen button on it](pictures/app.jpg)](https://apparlim.github.io/hackmit2025/)
 
