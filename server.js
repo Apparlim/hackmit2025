@@ -2,6 +2,7 @@
 const express = require("express");
 const path = require("path");
 const multer = require("multer");
+const { findTopic, note } = require("./public/topics.js");
 require('dotenv').config({ override: true });
 
 const app = express();
@@ -217,18 +218,6 @@ app.post('/api/claude', async (req, res) => {
   const { question } = req.body || {};
   const API_KEY = process.env.ANTHROPIC_API_KEY;
   
-  // Medical disclaimer for safety
-  const DISCLAIMER = '\n⚠️ Not medical advice. Consult healthcare professionals.';
-  
-  // Quick knowledge base for common medical questions
-  const medicalKB = {
-    'headache': '• Rest in quiet, dark room\n• Stay hydrated (8-10 glasses water/day)\n• Apply cold compress to forehead\n• Consider OTC pain relief as directed',
-    'dehydration': '• Symptoms: dry mouth, dizziness, dark urine\n• Drink water or electrolyte solutions\n• Rest in cool environment\n• Seek help if severe',
-    'blood pressure': '• Normal: 120/80 mmHg or below\n• High: Above 130/80 mmHg\n• Monitor regularly\n• Lifestyle changes help',
-    'fever': '• Mild: 99-100.4°F (37.2-38°C)\n• Moderate: 100.4-102°F (38-39°C)\n• High: Above 102°F needs attention\n• Stay hydrated and rest',
-    'heart rate': '• Normal resting: 60-100 bpm\n• Athletes: Can be 40-60 bpm\n• Check pulse at wrist or neck\n• See doctor if irregular'
-  };
-
   // Check if it's a medical question
   function isMedical(q) {
     const medical = ['headache', 'pain', 'fever', 'blood', 'pressure', 'heart', 'symptom', 
@@ -236,23 +225,12 @@ app.post('/api/claude', async (req, res) => {
     return medical.some(word => q.toLowerCase().includes(word));
   }
 
-  // Find KB answer
-  function getKBAnswer(q) {
-    const lower = q.toLowerCase();
-    for (const [key, answer] of Object.entries(medicalKB)) {
-      if (lower.includes(key)) {
-        return answer + DISCLAIMER;
-      }
-    }
-    return null;
-  }
-
   if (!question || !question.trim()) {
     return res.status(400).json({ error: 'No question provided' });
   }
 
   // Try KB first for speed
-  const kbAnswer = getKBAnswer(question);
+  const kbAnswer = findTopic(question);
   if (kbAnswer) {
     return res.json({ answer: kbAnswer, source: 'knowledge_base' });
   }
@@ -309,7 +287,7 @@ Language:
     
     // Add disclaimer for medical content
     if (isMedical(question)) {
-      answer += DISCLAIMER;
+      answer += note;
     }
     
     return res.json({ answer, source: 'claude' });

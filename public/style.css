@@ -1,0 +1,234 @@
+@font-face { font-family: "Krona One"; src: url(fonts/krona-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinson-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson"; src: url(fonts/atkinson-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --hull: #0b1424;
+  --hull-light: #16233a;
+  --moon: #efe3c8;
+  --signal: #ff6a2b;
+  --ice: #a9d6e5;
+  --red: #c8321f;
+  --edge: clamp(14px, 2.6vw, 34px);
+  --bottom: 104px;
+  --window: 26px;
+  --level: 0;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+
+body {
+  overflow: hidden;
+  color: var(--moon);
+  font: 400 18px/1.45 "Atkinson", system-ui, sans-serif;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 239px, rgb(0 0 0 / .35) 239px 240px, rgb(255 255 255 / .03) 240px 241px),
+    linear-gradient(#101c30, var(--hull) 60%, #070d18);
+}
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
+
+/* The window. The ring is a separate layer so it can sit over the glass. */
+.window, .ring {
+  position: fixed;
+  inset: 92px var(--edge) var(--bottom);
+  border-radius: min(46vh, 46vw);
+}
+.window { overflow: hidden; background: #02050b; isolation: isolate; }
+.sky, .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 70px 12px rgb(0 0 0 / .75);
+}
+.sky { border-radius: inherit; }
+.ring {
+  pointer-events: none;
+  inset: calc(92px - 13px) calc(var(--edge) - 13px) calc(var(--bottom) - 13px);
+  border: 15px solid var(--moon);
+  box-shadow:
+    inset 0 0 0 2px #6e6247, inset 0 3px 14px 3px rgb(0 0 0 / .8),
+    0 0 0 2px #6e6247, 0 0 0 9px var(--hull-light), 0 0 0 10px #060b14, 0 18px 40px rgb(0 0 0 / .5);
+}
+.ring i {
+  position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%;
+  background: linear-gradient(var(--a), transparent 42%, #4d452f 42% 58%, transparent 58%), #b9aa85;
+  box-shadow: 0 1px 0 rgb(255 255 255 / .5), 0 0 0 1px #8a7c5a;
+}
+
+.patch { position: fixed; top: 14px; left: var(--edge); display: flex; align-items: center; gap: 14px; }
+.patch h1 { font: 400 clamp(20px, 2.4vw, 30px)/1 "Krona One", sans-serif; letter-spacing: -.02em; }
+
+/* What you see through the window */
+.view {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center; overflow-y: auto; scrollbar-width: none;
+  gap: clamp(10px, 2.2vh, 22px);
+  padding: 4vh clamp(26px, 9vw, 150px) 5vh;
+  text-align: center;
+}
+.question {
+  max-width: 24ch;
+  font: 400 clamp(23px, 4vw, 50px)/1.16 "Krona One", sans-serif;
+  letter-spacing: -.035em; text-wrap: balance;
+  text-shadow: 0 2px 22px #02050b;
+  overflow-wrap: anywhere;
+}
+.question.long { font-size: clamp(19px, 2.6vw, 32px); max-width: 34ch; }
+
+.moon {
+  --size: clamp(150px, 31vh, 280px);
+  position: relative; flex: none; width: var(--size); height: var(--size); border-radius: 50%;
+  transition: width .7s cubic-bezier(.3, 1.2, .4, 1), height .7s cubic-bezier(.3, 1.2, .4, 1);
+}
+.moon-face {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: url(space/moon.webp) center / cover;
+  filter: brightness(calc(1.28 + var(--level) * .5));
+  box-shadow: 0 0 calc(34px + var(--level) * 90px) rgb(239 227 200 / calc(.2 + var(--level) * .5));
+  transform: scale(calc(1 + var(--level) * .07));
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.moon:hover .moon-face { box-shadow: 0 0 64px rgb(239 227 200 / .5); }
+.moon-label {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  padding: .5em .95em .52em; border-radius: 99px;
+  background: var(--hull); color: var(--moon);
+  font: 400 clamp(13px, 1.4vw, 16px)/1 "Krona One", sans-serif; white-space: nowrap;
+}
+[data-state="listening"] .moon-label { background: var(--signal); color: #1c0a02; }
+@keyframes drift { from { rotate: -5deg; } to { rotate: 5deg; } }
+
+/* rings of sound */
+.moon::before, .moon::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid var(--moon); opacity: 0; pointer-events: none;
+}
+[data-state="listening"] .moon::before { animation: ripple 2.4s ease-out infinite; }
+[data-state="listening"] .moon::after { animation: ripple 2.4s 1.2s ease-out infinite; }
+[data-state="thinking"] .moon-face { animation: spin 5s linear infinite; }
+@keyframes ripple { from { opacity: .75; scale: 1; } to { opacity: 0; scale: 1.75; } }
+@keyframes spin { to { rotate: 360deg; } }
+
+.status:empty { display: none; }
+.status, .try { max-width: 58ch; padding: .4em .9em .5em; border-radius: 6px; background: rgb(2 5 11 / .74); text-wrap: balance; }
+.try span { white-space: nowrap; }
+.try button { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 2px; text-underline-offset: 4px; font-weight: 700; padding: 3px 0; }
+.try button:hover { color: var(--signal); }
+body:not([data-state="idle"]) .try { display: none; }
+
+.answer { list-style: none; padding: 0; display: none; max-width: 52ch; }
+[data-state="answer"] .answer { display: grid; gap: clamp(6px, 1.3vh, 13px); }
+[data-state="answer"] .moon { --size: clamp(84px, 14vh, 124px); }
+[data-state="answer"] .moon-label { top: 100%; }
+[data-state="answer"] .answer { margin-top: 12px; }
+.answer li {
+  justify-self: center;
+  font-size: clamp(18px, 2vw, 25px); line-height: 1.3; font-weight: 700;
+  padding: .16em .6em .2em; background: rgb(2 5 11 / .74); border-radius: 5px;
+  animation: caption .5s both; animation-delay: calc(var(--i) * .28s);
+}
+.answer li.ask-back { font-weight: 400; color: var(--ice); }
+@keyframes caption { from { opacity: 0; translate: 0 10px; } }
+
+/* The desk under the window */
+.controls { position: fixed; left: var(--edge); bottom: 40px; display: flex; gap: 6px; }
+.controls button {
+  padding: 10px 15px 11px; border-radius: 7px; line-height: 1;
+  background: var(--hull-light); border-bottom: 3px solid #060b14; box-shadow: inset 0 1px 0 rgb(255 255 255 / .09);
+}
+.controls button:not([aria-expanded="true"]):hover { background: #20304c; }
+.controls button:active { translate: 0 2px; border-bottom-width: 1px; margin-bottom: 2px; }
+.controls [aria-expanded="true"] { background: var(--moon); color: var(--hull); }
+.controls [aria-pressed="false"] { color: #8f9aad; }
+.fine { position: fixed; left: var(--edge); bottom: 11px; right: 150px; font-size: 14px; line-height: 1.2; color: #a5b0c2; }
+
+.ask {
+  position: fixed; left: var(--edge); bottom: 96px; width: min(520px, calc(100vw - 2 * var(--edge)));
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 16px;
+  background: var(--moon); color: var(--hull); border-radius: 9px; box-shadow: 0 14px 40px rgb(0 0 0 / .55);
+}
+.ask label { flex-basis: 100%; font-weight: 700; }
+.ask input { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid var(--hull); border-radius: 6px; background: #fffaf0; }
+.ask button, .card form button { padding: 9px 18px; border-radius: 6px; background: var(--hull); color: var(--moon); font-weight: 700; }
+.ask :focus-visible, .card :focus-visible { outline-color: var(--signal); outline-offset: 2px; }
+
+/* SOS: lift the cover, then press */
+.sos {
+  position: fixed; right: var(--edge); bottom: 16px; width: 96px; height: 96px; perspective: 520px;
+  border-radius: 12px; background: #060b14; box-shadow: 0 0 0 5px var(--hull-light), 0 0 0 6px #060b14, 0 14px 30px rgb(0 0 0 / .5);
+}
+.sos-button {
+  position: absolute; inset: 11px; border-radius: 50%; color: #fff; font-weight: 700; line-height: 1.05; font-size: 16px;
+  background: radial-gradient(circle at 38% 28%, #ff7a55, var(--red) 58%, #7d160b); box-shadow: 0 4px 0 #570e06;
+}
+.sos-button:active { translate: 0 3px; box-shadow: 0 1px 0 #570e06; }
+.sos-cover {
+  position: absolute; inset: 0; border-radius: 12px; transform-origin: 50% 0; transition: transform .45s cubic-bezier(.4, 1.5, .5, 1);
+  background: linear-gradient(rgb(255 255 255 / .2), transparent 34%), var(--red); border-bottom: 5px solid #76170c;
+  font: 400 21px/1 "Krona One", sans-serif; color: #fff;
+}
+.sos-cover::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 12px; height: 8px;
+  background: repeating-linear-gradient(-55deg, #14100a 0 7px, #f3c33c 7px 14px);
+}
+.sos.open .sos-cover { transform: rotateX(112deg); }
+.sos.open .sos-cover span, .sos.open .sos-cover::after { opacity: 0; }
+
+/* A paper checklist, the kind astronauts clip to a wrist */
+.card {
+  position: fixed; right: calc(var(--edge) + 6px); top: 60px; bottom: 134px; width: min(390px, calc(100vw - 2 * var(--edge)));
+  overflow-y: auto; padding: 24px 24px 26px 34px; border-radius: 5px; color: #17202f;
+  background: linear-gradient(90deg, transparent 21px, rgb(200 50 31 / .5) 21px 22px, transparent 22px), #f6eed9;
+  box-shadow: 0 22px 60px rgb(0 0 0 / .6); rotate: .7deg; animation: slide .45s cubic-bezier(.3, 1.2, .4, 1);
+}
+@keyframes slide { from { translate: 60px 24px; rotate: 5deg; opacity: 0; } }
+.card h2 { font: 400 18px/1.2 "Krona One", sans-serif; margin-bottom: 8px; }
+.card form + h2 { margin-top: 28px; }
+.card ul { list-style: none; padding: 0; margin-bottom: 14px; }
+.card li { padding: 8px 0; border-bottom: 1px solid #d2c5a2; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.card li.row { display: flex; gap: 11px; align-items: baseline; }
+.card li small { display: block; color: #5d5743; font-size: 14px; }
+.card li .done { flex: none; width: 19px; height: 19px; border: 2px solid #17202f; border-radius: 3px; translate: 0 3px; }
+.card li .done:hover { background: var(--signal); }
+.card form { display: flex; flex-wrap: wrap; gap: 8px; }
+.card form input { min-width: 0; flex: 1 1 100%; padding: 8px 10px; border: 2px solid #17202f; border-radius: 6px; background: #fffaf0; }
+.card form input[type="datetime-local"] { flex: 1; }
+.card-close { position: absolute; top: 22px; right: 20px; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 720px) {
+  :root { --bottom: 176px; --edge: 24px; }
+  .try { text-wrap: wrap; }
+  .window, .ring { border-radius: 42vw; }
+  .controls { right: 136px; bottom: 62px; flex-wrap: wrap; }
+  .controls button { flex: 1 1 40%; padding: 9px 8px 10px; }
+  .fine { font-size: 13px; right: 136px; bottom: 12px; }
+  .sos { bottom: 26px; }
+  .ask { bottom: 168px; }
+  .card { bottom: 160px; }
+  .view { padding-inline: 28px; }
+}
+@media (max-height: 620px) and (min-width: 721px) {
+  .question { font-size: 28px; }
+  .window { inset-block: 76px 92px; }
+  .ring { inset-block: 63px 79px; }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  :root { --bottom: 164px; }
+  .window { top: 78px; }
+  .ring { top: 65px; }
+  .patch { top: 8px; }
+  .patch svg { width: 42px; height: 42px; }
+  .question { font-size: 21px; }
+  .question.long { font-size: 15px; max-width: 21ch; }
+  .moon { --size: 116px; }
+  [data-state="answer"] .moon { --size: 62px; }
+  .try, .status { font-size: 16px; }
+  .answer li { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
