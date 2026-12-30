@@ -1,7 +1,7 @@
 {
-  "name": "tinyllama-medical-ar",
+  "name": "spacemed",
   "version": "1.0.0",
-  "description": "Medical Assistant for Mentra Glass using TinyLlama",
+  "description": "A health helper you talk to, made for Mentra smart glasses",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
