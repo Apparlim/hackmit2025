@@ -17,6 +17,8 @@ You press the moon and ask something like "I have a headache, what should I do?"
 
 Reminders live in memory, so they're gone when the server stops.
 
+The voice on the five fixed topics is a recording made with [Kokoro](https://github.com/hexgrad/kokoro), an open-source voice. Other answers use a voice from your browser. `tools/make_voice.py` makes the recordings again.
+
 The Earth is a small WebGL shader in `public/scene.js`, with no 3D library. The orange line is an orbit that also draws a heartbeat, and it shakes with your voice while you talk. I redid this front end in December 2026. The one we showed at HackMIT is in the history.
 
 ## Run it
@@ -57,4 +59,5 @@ SpaceMed was built for Mentra's smart glasses. Mentra was one of the sponsors at
 
 - Photo of the glasses: [MentraOS](https://github.com/Mentra-Community/MentraOS), Apache 2.0. I put it on a plain background.
 - Earth and Moon maps: NASA images, from [three-globe](https://github.com/vasturiano/three-globe) and [globe.gl](https://github.com/vasturiano/globe.gl). The clouds are from globe.gl too.
+- Voice: [Kokoro](https://github.com/hexgrad/kokoro), Apache 2.0.
 - Fonts: Krona One and Atkinson Hyperlegible, both under the Open Font License.

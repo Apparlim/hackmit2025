@@ -1,7 +1,7 @@
 // Buttons, microphone and answers. The drawing lives in scene.js.
 const $ = (id) => document.getElementById(id);
 const scene = window.SpaceMedScene;
-const { findTopic, topics } = window.SpaceMedTopics;
+const { findTopic, topicName, topics } = window.SpaceMedTopics;
 
 let server = null;        // what /api/health said, or null when there is no server (the online demo)
 let lastQuestion = '';
@@ -70,7 +70,7 @@ async function ask(question, spoken = false) {
   if (turn !== asking) return;
   const lines = showAnswer(answer);
   note('SpaceMed', lines.join(' '));
-  say(lines, spoken);
+  say(lines, spoken, topicName(text)?.replace(' ', '-'));
 }
 
 async function best() {
@@ -92,18 +92,55 @@ async function best() {
 
 /* Speaking */
 
-function hush() { window.speechSynthesis?.cancel(); }
+// The fixed answers are recordings (see tools/make_voice.py), so they sound the same
+// everywhere. Anything else uses the calmest woman's voice this browser has.
+const VOICES = ['Aria Online', 'Jenny Online', 'Ava', 'Samantha', 'Google UK English Female', 'Google US English', 'Zira', 'Aria', 'Jenny', 'Karen', 'Moira', 'Female'];
+let clip = null;
+let speaking = 0;         // goes up whenever speech stops or starts, so an old one can't carry on
 
-function say(lines, listenAfter = false) {
-  if (!voiceOn || !window.speechSynthesis) return;
-  const turn = asking;
-  const speech = new SpeechSynthesisUtterance(lines.map((l) => l.replace(/([^.?!])$/, '$1.')).join(' '));
-  speech.lang = 'en-US';
-  speech.rate = 0.95;
-  // A spoken question keeps the conversation going without touching anything
-  if (listenAfter) speech.onend = () => { if (turn === asking && document.body.dataset.state === 'answer') listen(); };
-  speechSynthesis.speak(speech);
+function hush() {
+  speaking++;
+  clip?.pause();
+  clip = null;
+  window.speechSynthesis?.cancel();
 }
+
+function pickVoice() {
+  const english = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'));
+  for (const name of VOICES) {
+    const found = english.find((v) => v.name.includes(name));
+    if (found) return found;
+  }
+  return null;
+}
+
+function say(lines, listenAfter = false, recording = null) {
+  hush();
+  if (!voiceOn) return;
+  const mine = speaking;
+  // A spoken question keeps the conversation going without touching anything
+  const done = () => { if (listenAfter && mine === speaking && document.body.dataset.state === 'answer') listen(); };
+  if (!recording) { sayWithBrowser(lines, done); return; }
+  clip = new Audio(`voice/${recording}.mp3`);
+  clip.onended = done;
+  clip.play().catch(() => { if (mine === speaking) sayWithBrowser(lines, done); });
+}
+
+// One line at a time leaves a breath between them, and Chrome cuts long speeches off
+function sayWithBrowser(lines, done) {
+  if (!window.speechSynthesis) return;
+  const voice = pickVoice();
+  lines.forEach((line, i) => {
+    const speech = new SpeechSynthesisUtterance(line);
+    speech.lang = voice?.lang || 'en-US';
+    if (voice) speech.voice = voice;
+    speech.rate = 0.9;
+    if (i === lines.length - 1) speech.onend = done;
+    speechSynthesis.speak(speech);
+  });
+}
+
+window.speechSynthesis?.getVoices(); // some browsers only load the list once asked
 
 /* Listening */
 
@@ -281,7 +318,7 @@ async function sendHelp() {
   lastQuestion = lastQuestion || 'SOS';
   if (!server?.apis?.twilio) {
     showQuestion('SOS is not connected here.');
-    showAnswer('Nobody was contacted.\nIf you need help now, call 911 or your local emergency number.');
+    say(showAnswer('Nobody was contacted.\nIf you need help now, call 911 or your local emergency number.'), false, 'sos-not-connected');
     return;
   }
   showQuestion('Sending SOS');

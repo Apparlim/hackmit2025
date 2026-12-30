@@ -11,13 +11,17 @@
     'heart rate': '• Normal resting: 60-100 bpm\n• Athletes: Can be 40-60 bpm\n• Check pulse at wrist or neck\n• See doctor if irregular'
   };
 
-  function findTopic(question) {
+  function topicName(question) {
     const q = String(question || '').toLowerCase();
-    const key = Object.keys(topics).find((name) => q.includes(name));
-    return key ? topics[key] + note : null;
+    return Object.keys(topics).find((name) => q.includes(name)) || null;
   }
 
-  const api = { topics, note, findTopic };
+  function findTopic(question) {
+    const name = topicName(question);
+    return name ? topics[name] + note : null;
+  }
+
+  const api = { topics, note, topicName, findTopic };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SpaceMedTopics = api;
 })(typeof window !== 'undefined' ? window : globalThis);
