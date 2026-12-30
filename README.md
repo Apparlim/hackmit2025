@@ -41,7 +41,7 @@ The model name in `server.js` is from 2025. If Anthropic has retired it by now, 
 
 ## Please don't use it for real health questions
 
-- The prompt tells the AI to introduce itself as a doctor. It isn't one.
+- The AI calls itself Dr. Aid and only talks about health. It's still an AI, not a doctor.
 - The answers haven't been checked by anyone with medical training.
 - The server has no login. Anyone who can reach it can press SOS, so keep it on your own machine.
 
@@ -51,7 +51,7 @@ The model name in `server.js` is from 2025. If Anthropic has retired it by now, 
 
 ![Mentra Live, black smart glasses with a small camera in the corner of the frame](pictures/mentra-live.jpg)
 
-SpaceMed was built for Mentra's smart glasses. Mentra was one of the sponsors at HackMIT 2025. Once the glasses are connected, you ask out loud and hear the answer, with your hands free the whole time.
+SpaceMed was built for Mentra's smart glasses. Mentra was one of the sponsors at HackMIT 2025. Once the glasses are connected, you ask out loud and hear the answer, with your hands free the whole time. This repo has the server and the web page. The code that connected them to the glasses isn't here.
 
 ## Credits
 
